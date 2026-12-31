@@ -1,6 +1,8 @@
 package com.prakash.labelringtone
 
 import android.Manifest
+import android.accounts.AccountManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -9,6 +11,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
+import android.widget.Button
 import android.widget.GridView
 import android.widget.TextView
 import android.widget.Toast
@@ -25,7 +28,12 @@ data class LabelTile(
 class MainActivity : AppCompatActivity() {
 
     private lateinit var labelGridView: GridView
+    private lateinit var btnGmailSignIn: Button
+    private lateinit var tvSignedInAccount: TextView
     private val labelTiles = mutableListOf<LabelTile>()
+
+    private val prefs by lazy { getSharedPreferences("contacts_label_prefs", Context.MODE_PRIVATE) }
+    private var signedInEmail: String? = null
 
     private val requestPermissions =
         registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { perms ->
@@ -36,11 +44,52 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+    private val accountPicker =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                val accountName = result.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
+                if (!accountName.isNullOrBlank()) {
+                    signedInEmail = accountName
+                    prefs.edit().putString("signed_in_email", accountName).apply()
+                    updateAccountHeader()
+                    loadLabelTiles()
+                }
+            }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
         labelGridView = findViewById(R.id.labelGridView)
+        btnGmailSignIn = findViewById(R.id.btnGmailSignIn)
+        tvSignedInAccount = findViewById(R.id.tvSignedInAccount)
+
+        signedInEmail = prefs.getString("signed_in_email", null)
+        updateAccountHeader()
+
+        btnGmailSignIn.setOnClickListener {
+            if (signedInEmail == null) {
+                val intent = AccountManager.newChooseAccountIntent(
+                    null,
+                    null,
+                    arrayOf("com.google"),
+                    null,
+                    null,
+                    null,
+                    null
+                )
+                accountPicker.launch(intent)
+            } else {
+                // Sign out / show all accounts
+                signedInEmail = null
+                prefs.edit().remove("signed_in_email").apply()
+                updateAccountHeader()
+                loadLabelTiles()
+                Toast.makeText(this, "Signed out — showing all accounts", Toast.LENGTH_SHORT).show()
+            }
+        }
+
         labelGridView.setOnItemClickListener { _, _, position, _ ->
             val tile = labelTiles[position]
             val intent = Intent(this, LabelDetailActivity::class.java).apply {
@@ -60,10 +109,31 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun updateAccountHeader() {
+        if (signedInEmail != null) {
+            tvSignedInAccount.text = "Signed in: $signedInEmail"
+            btnGmailSignIn.text = "Sign out"
+        } else {
+            tvSignedInAccount.text = "Showing all Google accounts"
+            btnGmailSignIn.text = "Sign in Gmail"
+        }
+    }
+
     private fun loadLabelTiles() {
         labelTiles.clear()
-        // Map of Label Title -> List of (groupId, accountName)
         val grouped = linkedMapOf<String, MutableList<Pair<Long, String>>>()
+
+        val selection = if (signedInEmail != null) {
+            "${ContactsContract.Groups.DELETED} = 0 AND ${ContactsContract.Groups.ACCOUNT_TYPE} = ? AND ${ContactsContract.Groups.ACCOUNT_NAME} = ?"
+        } else {
+            "${ContactsContract.Groups.DELETED} = 0 AND ${ContactsContract.Groups.ACCOUNT_TYPE} = ?"
+        }
+
+        val selectionArgs = if (signedInEmail != null) {
+            arrayOf("com.google", signedInEmail!!)
+        } else {
+            arrayOf("com.google")
+        }
 
         contentResolver.query(
             ContactsContract.Groups.CONTENT_URI,
@@ -74,8 +144,8 @@ class MainActivity : AppCompatActivity() {
                 ContactsContract.Groups.DELETED,
                 ContactsContract.Groups.GROUP_VISIBLE
             ),
-            "${ContactsContract.Groups.DELETED} = 0 AND ${ContactsContract.Groups.ACCOUNT_TYPE} = ?",
-            arrayOf("com.google"),
+            selection,
+            selectionArgs,
             "${ContactsContract.Groups.TITLE} ASC"
         )?.use { cursor ->
             val idIdx = cursor.getColumnIndexOrThrow(ContactsContract.Groups._ID)
