@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/tvDetailTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Label Name"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:layout_marginTop="8dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Select Google accounts to apply ringtone:"
+        android:textSize="14sp"
+        android:alpha="0.75"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="12dp" />
+
+    <ListView
+        android:id="@+id/emailCheckboxListView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:choiceMode="multipleChoice" />
+
+    <Button
+        android:id="@+id/btnPickRingtone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Choose Ringtone &amp; Apply"
+        android:layout_marginTop="16dp" />
+
+    <Button
+        android:id="@+id/btnResetRingtone"
+        style="?attr/materialButtonOutlinedStyle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Reset Selected Accounts to Default"
+        android:layout_marginTop="8dp" />
+</LinearLayout>
