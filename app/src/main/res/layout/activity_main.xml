@@ -3,34 +3,33 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="20dp">
+    android:padding="16dp">
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Select Google Contact Label"
-        android:textSize="18sp"
+        android:text="Contact Labels"
+        android:textSize="24sp"
         android:textStyle="bold"
-        android:layout_marginBottom="8dp" />
+        android:layout_marginTop="8dp" />
 
-    <ListView
-        android:id="@+id/groupListView"
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Tap a label tile to choose accounts and set a ringtone"
+        android:textSize="14sp"
+        android:alpha="0.7"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="16dp" />
+
+    <GridView
+        android:id="@+id/labelGridView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:choiceMode="singleChoice" />
-
-    <Button
-        android:id="@+id/btnPickRingtone"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Choose Ringtone &amp; Apply to Label"
-        android:layout_marginTop="16dp" />
-
-    <Button
-        android:id="@+id/btnResetRingtone"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Reset Label to Default Ringtone"
-        android:layout_marginTop="8dp" />
+        android:numColumns="2"
+        android:horizontalSpacing="12dp"
+        android:verticalSpacing="12dp"
+        android:stretchMode="columnWidth"
+        android:clipToPadding="false" />
 </LinearLayout>
